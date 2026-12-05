@@ -37,16 +37,9 @@ class PolicyAliasTransitionAdvertising(TaskAlias):
             return
 
         source.addTask("TaskTransition", SceneName=PolicyAliasTransitionAdvertising.ADVERTISING_SCENE, Wait=self.Wait, SkipTaskChains=self.SkipTaskChains, CheckToScene=self.CheckToScene)
-        with source.addRaceTask(2) as (response, request):
-            response.addListener(Notificator.onAdShowCompleted)
-            response.addPrint("[AD] Ad finished: {} ".format(self.SceneName))
-            def __showInterstitialAdvert():
-                return AdvertisementProvider.showInterstitialAdvert(PolicyAliasTransitionAdvertising.PLACEMENT)
-            with request.addIfTask(__showInterstitialAdvert) as (show, skip):
-                show.addPrint("[AD] Showing advert: {}".format(self.SceneName))
-                show.addBlock()
-                skip.addPrint("[AD] Skip advert: {}".format(self.SceneName))
-                pass
+        # Another ad may have started while entering the advertising scene.
+        with source.addIfTask(lambda: AdvertisementProvider.s_fullscreen_ad_showing is False) as (show, _):
+            show.addTask("AliasShowInterstitialAdvert", AdPlacement=PolicyAliasTransitionAdvertising.PLACEMENT)
         source.addPrint("[AD] Continue transition: {} ".format(self.SceneName))
         source.addDelay(1)
         source.addTask("TaskTransition", SceneName=self.SceneName, Wait=self.Wait, SkipTaskChains=self.SkipTaskChains, CheckToScene=self.CheckToScene)
