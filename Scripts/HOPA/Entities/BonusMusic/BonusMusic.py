@@ -202,7 +202,7 @@ class BonusMusic(BaseEntity):
 
     def setScrollbarObserver(self):
         def _clickUp(perc):
-            Mengine.changeCurrentAccountSetting("MusicVolume", unicode(perc))
+            Mengine.changeCurrentAccountSettingFloat("MusicVolume", perc)
 
         if self.scrollbar_volume_observer is not None:
             self.scrollbar_volume.onScroll.removeObserver(self.scrollbar_volume_observer)

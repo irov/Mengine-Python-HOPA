@@ -282,7 +282,7 @@ class Spell(BaseEntity):
         pass
 
     def StartOverview(self):
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         if Difficulty != "Casual":
             return
             pass
@@ -299,7 +299,7 @@ class Spell(BaseEntity):
         pass
 
     def FinishOverview(self):
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         if Difficulty != "Casual":
             return
             pass

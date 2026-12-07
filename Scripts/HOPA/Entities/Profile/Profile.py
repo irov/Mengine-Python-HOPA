@@ -50,7 +50,7 @@ class Profile(BaseEntity):
         pass
 
     def _enableButtonPlayerText(self, slotID, accountID):
-        Name = Mengine.getAccountSetting(accountID, "Name")
+        Name = Mengine.getAccountSettingUnicode(accountID, "Name")
         Over = "_Over"
         textID = 'ID_SelectProfile'
         textID_Over = textID + Over
@@ -129,7 +129,7 @@ class Profile(BaseEntity):
             Default = Mengine.getCurrentAccountSettingBool("Default")
 
             if Default is False:
-                Mengine.changeCurrentAccountSetting("InvalidLoad", u"True")
+                Mengine.changeCurrentAccountSettingBool("InvalidLoad", True)
                 pass
             pass
 
@@ -431,7 +431,7 @@ class Profile(BaseEntity):
         accountID = self.getAccountID(slotID)
         buttonSelectProfile = self.profiles[slotID].getSelectButton()
         textID = 'ID_SelectProfile'
-        Name = Mengine.getAccountSetting(accountID, "Name")
+        Name = Mengine.getAccountSettingUnicode(accountID, "Name")
         if buttonSelectProfile.getType() == 'ObjectButton':
             buttonSelectProfile.setParam("TextID", textID)
             buttonSelectProfile.setTextArgs((Name,))
@@ -503,14 +503,14 @@ class Profile(BaseEntity):
         self.setDefaultTextAlias(slotID)
 
         accountID = self.object.getAccountID(slotID)
-        Old_Mute = Mengine.getCurrentAccountSetting("Mute")
+        Old_Mute = Mengine.getCurrentAccountSettingBool("Mute")
         Old_Fullscreen = Mengine.getCurrentAccountSettingBool("Fullscreen")
-        Old_Widescreen = Mengine.getCurrentAccountSetting("Widescreen")
-        Old_Cursor = Mengine.getCurrentAccountSetting("Cursor")
-        Old_CustomCursor = Mengine.getCurrentAccountSetting("CustomCursor")
-        Old_MusicVolume = Mengine.getCurrentAccountSetting("MusicVolume")
-        Old_SoundVolume = Mengine.getCurrentAccountSetting("SoundVolume")
-        Old_VoiceVolume = Mengine.getCurrentAccountSetting("VoiceVolume")
+        Old_Widescreen = Mengine.getCurrentAccountSettingBool("Widescreen")
+        Old_Cursor = Mengine.getCurrentAccountSettingBool("Cursor")
+        Old_CustomCursor = Mengine.getCurrentAccountSettingBool("CustomCursor")
+        Old_MusicVolume = Mengine.getCurrentAccountSettingFloat("MusicVolume")
+        Old_SoundVolume = Mengine.getCurrentAccountSettingFloat("SoundVolume")
+        Old_VoiceVolume = Mengine.getCurrentAccountSettingFloat("VoiceVolume")
 
         self._disableButtonDeleteProfile(slotID)
 
@@ -535,14 +535,14 @@ class Profile(BaseEntity):
 
         Mengine.selectDefaultAccount()
 
-        Mengine.changeCurrentAccountSetting("Mute", Old_Mute)
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(Old_Fullscreen))
-        Mengine.changeCurrentAccountSetting("Widescreen", Old_Widescreen)
-        Mengine.changeCurrentAccountSetting("Cursor", Old_Cursor)
-        Mengine.changeCurrentAccountSetting("CustomCursor", Old_CustomCursor)
-        Mengine.changeCurrentAccountSetting("MusicVolume", Old_MusicVolume)
-        Mengine.changeCurrentAccountSetting("SoundVolume", Old_SoundVolume)
-        Mengine.changeCurrentAccountSetting("VoiceVolume", Old_VoiceVolume)
+        Mengine.changeCurrentAccountSettingBool("Mute", Old_Mute)
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", Old_Fullscreen)
+        Mengine.changeCurrentAccountSettingBool("Widescreen", Old_Widescreen)
+        Mengine.changeCurrentAccountSettingBool("Cursor", Old_Cursor)
+        Mengine.changeCurrentAccountSettingBool("CustomCursor", Old_CustomCursor)
+        Mengine.changeCurrentAccountSettingFloat("MusicVolume", Old_MusicVolume)
+        Mengine.changeCurrentAccountSettingFloat("SoundVolume", Old_SoundVolume)
+        Mengine.changeCurrentAccountSettingFloat("VoiceVolume", Old_VoiceVolume)
 
         Mengine.deleteAccount(accountID)
         accounts = Mengine.getAccounts()

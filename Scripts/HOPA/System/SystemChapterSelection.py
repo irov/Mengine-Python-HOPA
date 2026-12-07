@@ -88,28 +88,26 @@ class SystemChapterSelection(System):
 
         chapter_param = ChapterSelectionManager.getChapterSelectionParam(chapter_id)
 
-        old_params = {
-            "Mute": Mengine.getCurrentAccountSetting("Mute"),
-            "Fullscreen": Mengine.getCurrentAccountSettingBool("Fullscreen"),
-            "Widescreen": Mengine.getCurrentAccountSetting("Widescreen"),
-            "Cursor": Mengine.getCurrentAccountSetting("Cursor"),
-            "CustomCursor": Mengine.getCurrentAccountSetting("CustomCursor"),
-            "Name": Mengine.getCurrentAccountSetting("Name"),
-        }
         slot_id = Mengine.getCurrentAccountSettingUInt("SlotID")
-        slot_id_int = slot_id
+        if slot_id is None:
+            return False
 
-        difficulty = {
-            "Difficulty": Mengine.getCurrentAccountSetting("Difficulty"),
-            "DifficultyCustomHintTime": Mengine.getCurrentAccountSetting("DifficultyCustomHintTime"),
-            "DifficultyCustomSkipTime": Mengine.getCurrentAccountSetting("DifficultyCustomSkipTime"),
-            "DifficultyCustomTutorial": Mengine.getCurrentAccountSetting("DifficultyCustomTutorial"),
-            "DifficultyCustomSparklesOnActiveAreas": Mengine.getCurrentAccountSetting("DifficultyCustomSparklesOnActiveAreas"),
-            "DifficultyCustomSparklesOnHOPuzzles": Mengine.getCurrentAccountSetting("DifficultyCustomSparklesOnHOPuzzles"),
-            "DifficultyCustomPlusItemIndicated": Mengine.getCurrentAccountSetting("DifficultyCustomPlusItemIndicated"),
-            "DifficultyCustomIndicatorsOnMap": Mengine.getCurrentAccountSetting("DifficultyCustomIndicatorsOnMap"),
-            "DifficultyCustomChangeIconOnActiveAreas": Mengine.getCurrentAccountSetting("DifficultyCustomChangeIconOnActiveAreas"),
-        }
+        name = Mengine.getCurrentAccountSettingUnicode("Name")
+        mute = Mengine.getCurrentAccountSettingBool("Mute")
+        fullscreen = Mengine.getCurrentAccountSettingBool("Fullscreen")
+        widescreen = Mengine.getCurrentAccountSettingBool("Widescreen")
+        cursor = Mengine.getCurrentAccountSettingBool("Cursor")
+        custom_cursor = Mengine.getCurrentAccountSettingBool("CustomCursor")
+
+        difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
+        hint_time = Mengine.getCurrentAccountSettingString("DifficultyCustomHintTime")
+        skip_time = Mengine.getCurrentAccountSettingString("DifficultyCustomSkipTime")
+        tutorial = Mengine.getCurrentAccountSettingString("DifficultyCustomTutorial")
+        sparkles_on_active_areas = Mengine.getCurrentAccountSettingString("DifficultyCustomSparklesOnActiveAreas")
+        sparkles_on_ho_puzzles = Mengine.getCurrentAccountSettingString("DifficultyCustomSparklesOnHOPuzzles")
+        plus_item_indicated = Mengine.getCurrentAccountSettingString("DifficultyCustomPlusItemIndicated")
+        indicators_on_map = Mengine.getCurrentAccountSettingString("DifficultyCustomIndicatorsOnMap")
+        change_icon_on_active_areas = Mengine.getCurrentAccountSettingString("DifficultyCustomChangeIconOnActiveAreas")
 
         '''
         Restore saved systems
@@ -164,11 +162,15 @@ class SystemChapterSelection(System):
         '''
 
         Mengine.selectAccount(account_id)
-        Mengine.changeCurrentAccountSetting("SlotID", unicode(slot_id))
-        Mengine.changeCurrentAccountSetting("SessionSave", unicode(False))
+        Mengine.changeCurrentAccountSettingUInt("SlotID", slot_id)
+        Mengine.changeCurrentAccountSettingBool("SessionSave", False)
         Mengine.changeCurrentAccountSettingBool("Default", False)
-        for key, value in old_params.iteritems():
-            Mengine.changeCurrentAccountSetting(key, unicode(value))
+        Mengine.changeCurrentAccountSettingUnicode("Name", name)
+        Mengine.changeCurrentAccountSettingBool("Mute", mute)
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", fullscreen)
+        Mengine.changeCurrentAccountSettingBool("Widescreen", widescreen)
+        Mengine.changeCurrentAccountSettingBool("Cursor", cursor)
+        Mengine.changeCurrentAccountSettingBool("CustomCursor", custom_cursor)
 
         group_new_profile = GroupManager.getGroup("Profile_New")
         object_new_profile = group_new_profile.getObject("Demon_ProfileNew")
@@ -176,12 +178,20 @@ class SystemChapterSelection(System):
 
         group_profile = GroupManager.getGroup("Profile")
         object_profile = group_profile.getObject("Demon_Profile")
-        object_profile.changeParam('Accounts', slot_id_int, (slot_id_int, account_id))
+        object_profile.changeParam('Accounts', slot_id, (slot_id, account_id))
         object_profile.setCurrent(account_id)
 
-        # set previous difficulty settings
-        for param, value in difficulty.iteritems():
-            Mengine.changeCurrentAccountSetting(param, value)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomHintTime", hint_time)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomSkipTime", skip_time)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomTutorial", tutorial)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomSparklesOnActiveAreas", sparkles_on_active_areas)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomSparklesOnHOPuzzles", sparkles_on_ho_puzzles)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomPlusItemIndicated", plus_item_indicated)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomIndicatorsOnMap", indicators_on_map)
+        Mengine.changeCurrentAccountSettingString("DifficultyCustomChangeIconOnActiveAreas", change_icon_on_active_areas)
+
+        # The difficulty callback reads the restored custom settings.
+        Mengine.changeCurrentAccountSettingString("Difficulty", difficulty)
 
         for method in SystemChapterSelection.staticmethod_onCreateNewAccount:
             method(account_id)

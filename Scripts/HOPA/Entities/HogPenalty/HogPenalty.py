@@ -169,7 +169,7 @@ class HogPenalty(BaseEntity):
         pass
 
     def UpdateDiffcultyParams(self):
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         TypeTime = "HogPenaltyTime%s" % (Difficulty)
         self.LegitTime = DefaultManager.getDefaultFloat(TypeTime, 3)
         self.LegitTime *= 1000  # speed fix

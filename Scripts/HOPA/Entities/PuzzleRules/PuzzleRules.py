@@ -30,7 +30,7 @@ class PuzzleRules(BaseEntity):
             Trace.log("Entity", 0, "PuzzleRules _onActivate: PuzzleRulesManager has not PuzzleRules with name %s" % (self.PuzzleName))
             pass
 
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         self.PuzzleRules = PuzzleRulesManager.getPuzzleRules(self.PuzzleName)
 
         if Difficulty == "Expert":

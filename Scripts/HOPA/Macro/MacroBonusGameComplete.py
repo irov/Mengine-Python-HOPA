@@ -9,7 +9,7 @@ class MacroBonusGameComplete(MacroCommand):
         pass
 
     def _onGenerate(self, source):
-        source.addFunction(Mengine.changeCurrentAccountSetting, "IsBonusChapter", u"4")
+        source.addFunction(Mengine.changeCurrentAccountSettingUInt, "IsBonusChapter", 4)
         source.addNotify(Notificator.onBonusGameComplete)
         pass
 

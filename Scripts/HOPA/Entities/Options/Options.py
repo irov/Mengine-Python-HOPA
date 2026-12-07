@@ -92,10 +92,10 @@ class Options(BaseEntity):
 
     def _updateMusicVolume(self, value):
         if self.firstMusicChange is True:
-            Mengine.changeCurrentAccountSetting("MusicVolume", unicode(Options.startMusicVolumeValue))
+            Mengine.changeCurrentAccountSettingFloat("MusicVolume", Options.startMusicVolumeValue)
             self.firstMusicChange = False
         else:
-            Mengine.changeCurrentAccountSetting("MusicVolume", unicode(value))
+            Mengine.changeCurrentAccountSettingFloat("MusicVolume", value)
 
         if self.object.hasObject("Demon_Slider_Music") is False:
             return
@@ -105,10 +105,10 @@ class Options(BaseEntity):
 
     def _updateSoundVolume(self, value):
         if self.firstSoundChange is True:
-            Mengine.changeCurrentAccountSetting("SoundVolume", unicode(Options.startSoundVolumeValue))
+            Mengine.changeCurrentAccountSettingFloat("SoundVolume", Options.startSoundVolumeValue)
             self.firstSoundChange = False
         else:
-            Mengine.changeCurrentAccountSetting("SoundVolume", unicode(value))
+            Mengine.changeCurrentAccountSettingFloat("SoundVolume", value)
 
         if self.object.hasObject("Demon_Slider_Sound") is False:
             return
@@ -118,10 +118,10 @@ class Options(BaseEntity):
 
     def _updateVoiceVolume(self, value):
         if self.firstVoiceChange is True:
-            Mengine.changeCurrentAccountSetting("VoiceVolume", unicode(Options.startVoiceVolumeValue))
+            Mengine.changeCurrentAccountSettingFloat("VoiceVolume", Options.startVoiceVolumeValue)
             self.firstVoiceChange = False
         else:
-            Mengine.changeCurrentAccountSetting("VoiceVolume", unicode(value))
+            Mengine.changeCurrentAccountSettingFloat("VoiceVolume", value)
 
         if self.object.hasObject("Demon_Slider_Voice") is False:
             return
@@ -134,7 +134,7 @@ class Options(BaseEntity):
             value = Options.s_start_check_box_values["Mute"]
             self.firstCheckChange["Mute"] = False
 
-        Mengine.changeCurrentAccountSetting("Mute", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("Mute", value)
 
         if GroupManager.hasObject("Options", "Movie2CheckBox_Mute") is True:
             CheckBox_Mute = GroupManager.getObject("Options", "Movie2CheckBox_Mute")
@@ -148,7 +148,7 @@ class Options(BaseEntity):
             value = Options.s_start_check_box_values["FullScreen"]
             self.firstCheckChange["FullScreen"] = False
 
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", value)
 
         if GroupManager.hasObject("Options", "Movie2CheckBox_FullScreen") is True:
             CheckBox_Fullscreen = GroupManager.getObject("Options", "Movie2CheckBox_FullScreen")
@@ -162,7 +162,7 @@ class Options(BaseEntity):
             value = Options.s_start_check_box_values["WideScreen"]
             self.firstCheckChange["WideScreen"] = False
 
-        Mengine.changeCurrentAccountSetting("Widescreen", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("Widescreen", value)
 
         if GroupManager.hasObject("Options", "Movie2CheckBox_WideScreen") is True:
             CheckBox_WideScreen = GroupManager.getObject("Options", "Movie2CheckBox_WideScreen")
@@ -176,7 +176,7 @@ class Options(BaseEntity):
             value = Options.s_start_check_box_values["Arrow"]
             self.firstCheckChange["Arrow"] = False
 
-        Mengine.changeCurrentAccountSetting("CustomCursor", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("CustomCursor", value)
 
         if GroupManager.hasObject("Options", "Movie2CheckBox_Arrow") is True:
             CheckBox_Arrow = GroupManager.getObject("Options", "Movie2CheckBox_Arrow")
@@ -421,20 +421,20 @@ class Options(BaseEntity):
 
     def setDefaultValues(self):
         musicValue = DefaultManager.getDefaultFloat("DefaultMusicVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("MusicVolume", unicode(musicValue))
+        Mengine.changeCurrentAccountSettingFloat("MusicVolume", musicValue)
 
         soundValue = DefaultManager.getDefaultFloat("DefaultSoundVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("SoundVolume", unicode(soundValue))
+        Mengine.changeCurrentAccountSettingFloat("SoundVolume", soundValue)
 
         voiceValue = DefaultManager.getDefaultFloat("DefaultVoiceVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("VoiceVolume", unicode(voiceValue))
+        Mengine.changeCurrentAccountSettingFloat("VoiceVolume", voiceValue)
 
         muteValue = DefaultManager.getDefaultBool("DefaultMute", False)
         Mengine.changeCurrentAccountSettingBool("Mute", muteValue)
         self.object.setParam("Mute", muteValue)
 
         fullscreenValue = DefaultManager.getDefaultBool("DefaultFullscreen", True)
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(fullscreenValue))
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", fullscreenValue)
         self.object.setParam("Fullscreen", fullscreenValue)
 
         widescreenValue = DefaultManager.getDefaultBool("DefaultWidescreen", False)
@@ -442,7 +442,7 @@ class Options(BaseEntity):
         self.object.setParam("Widescreen", widescreenValue)
 
         cursorValue = DefaultManager.getDefaultBool("DefaultCursor", False)
-        Mengine.changeCurrentAccountSetting("Cursor", unicode(cursorValue))
+        Mengine.changeCurrentAccountSettingBool("Cursor", cursorValue)
         self.object.setParam("Cursor", cursorValue)
 
     def _onDeactivate(self):

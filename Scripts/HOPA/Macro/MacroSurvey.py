@@ -15,4 +15,4 @@ class MacroSurvey(MacroCommand):
         source.addBlock()
 
     def changeMengineSetting(self):
-        Mengine.changeCurrentAccountSetting("SurveyComplete", u"True")
+        Mengine.changeCurrentAccountSettingBool("SurveyComplete", True)

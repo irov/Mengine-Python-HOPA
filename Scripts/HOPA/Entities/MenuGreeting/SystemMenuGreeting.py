@@ -22,7 +22,7 @@ class SystemMenuGreeting(System):
     def _onRun(self):
         if Mengine.hasCurrentAccount() is True:
             AccountName = Mengine.getCurrentAccountName()
-            Name = Mengine.getAccountSetting(AccountName, "Name")
+            Name = Mengine.getAccountSettingUnicode(AccountName, "Name")
             self.__onAccountChangeName(Name)
             pass
 

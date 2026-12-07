@@ -159,7 +159,7 @@ class SystemDebugMenu(System):
             if Mengine.hasCurrentAccountSetting(key) is False:
                 Trace.msg_err("[DevToDebug] key {!r} not exists".format(key))
                 return
-            value = Mengine.getCurrentAccountSetting(key)
+            value = Mengine.getCurrentAccountSettingUnicode(key)
             _set_value(key, value)
 
         w_get = Mengine.createDevToDebugWidgetCommandLine(widgets_prefix + "get")
@@ -180,8 +180,8 @@ class SystemDebugMenu(System):
                 Trace.msg_err("[DevToDebug] key {!r} not exists".format(key))
                 return
 
-            last_val = Mengine.getCurrentAccountSetting(key)
-            Mengine.changeCurrentAccountSetting(key, unicode(val))
+            last_val = Mengine.getCurrentAccountSettingUnicode(key)
+            Mengine.changeCurrentAccountSettingUnicode(key, unicode(val))
             _set_value(key, val)
             Trace.msg("[DevToDebug] User setting {!r} changed from {!r} to {!r}".format(key, last_val, val))
 

@@ -98,33 +98,33 @@ class Difficulty2(BaseEntity):
         difficultyScrollbarsData = self.difficultiesScrollbars[self.currentDifficultyId]
 
         fHintTime = difficultyScrollbarsData["Hint"].getTime()
-        Mengine.changeCurrentAccountSetting("DifficultyCustomHintTime", unicode(int(fHintTime * 1000.0)))  # ms
+        Mengine.changeCurrentAccountSettingFloat("DifficultyCustomHintTime", int(fHintTime * 1000.0))  # ms
 
         fSkipTime = difficultyScrollbarsData["Skip"].getTime()
-        Mengine.changeCurrentAccountSetting("DifficultyCustomSkipTime", unicode(int(fSkipTime * 1000.0)))  # ms
+        Mengine.changeCurrentAccountSettingFloat("DifficultyCustomSkipTime", int(fSkipTime * 1000.0))  # ms
 
         # difficulty checkboxes
         diffCheckBoxParam = self.difficultiesParams[self.currentDifficultyId]
 
         bSparksActiveArea = diffCheckBoxParam["SPARKLES_ON_ACTIVE_AREAS"][0]
-        Mengine.changeCurrentAccountSetting("DifficultyCustomSparklesOnActiveAreas", unicode(bSparksActiveArea))
+        Mengine.changeCurrentAccountSettingBool("DifficultyCustomSparklesOnActiveAreas", bSparksActiveArea)
 
         bTutorialAvailable = diffCheckBoxParam["TUTORIAL_AVAILABLE"][0]
-        Mengine.changeCurrentAccountSetting("DifficultyCustomTutorial", unicode(bTutorialAvailable))
+        Mengine.changeCurrentAccountSettingBool("DifficultyCustomTutorial", bTutorialAvailable)
 
         bItemPlusIndicator = False
         if HAS_ITEM_PLUS:
             bItemPlusIndicator = diffCheckBoxParam["PLUS_ITEM_INDICATED"][0]
-            Mengine.changeCurrentAccountSetting("DifficultyCustomPlusItemIndicated", unicode(bItemPlusIndicator))
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomPlusItemIndicated", bItemPlusIndicator)
 
         bChangeIconActiveArea = diffCheckBoxParam["CHANGE_ICON_ON_ACTIVE_AREAS"][0]
-        Mengine.changeCurrentAccountSetting("DifficultyCustomChangeIconOnActiveAreas", unicode(bChangeIconActiveArea))
+        Mengine.changeCurrentAccountSettingBool("DifficultyCustomChangeIconOnActiveAreas", bChangeIconActiveArea)
 
         bMapIndicator = diffCheckBoxParam["INDICATORS_ON_MAP"][0]
-        Mengine.changeCurrentAccountSetting("DifficultyCustomIndicatorsOnMap", unicode(bMapIndicator))
+        Mengine.changeCurrentAccountSettingBool("DifficultyCustomIndicatorsOnMap", bMapIndicator)
 
         bSparksOnHO = diffCheckBoxParam["SPARKLES_ON_HO"][0]
-        Mengine.changeCurrentAccountSetting("DifficultyCustomSparklesOnHOPuzzles", unicode(bSparksOnHO))
+        Mengine.changeCurrentAccountSettingBool("DifficultyCustomSparklesOnHOPuzzles", bSparksOnHO)
 
         # save to system, so each account has it's own custom settings
         if self.SystemDifficultyInstance is not None:
@@ -141,12 +141,12 @@ class Difficulty2(BaseEntity):
                 self.SystemDifficultyInstance.bItemPlusIndicator = bItemPlusIndicator
 
         # currentDifficultyId: Casual, Normal, Expert, Custom
-        Mengine.changeCurrentAccountSetting("Difficulty", unicode(str(self.currentDifficultyId)))
+        Mengine.changeCurrentAccountSettingString("Difficulty", str(self.currentDifficultyId))
 
     def _onPreparation(self):
         super(Difficulty2, self)._onPreparation()
 
-        self.currentDifficultyId = Mengine.getCurrentAccountSetting("Difficulty")
+        self.currentDifficultyId = Mengine.getCurrentAccountSettingString("Difficulty")
 
         self.difficulties, self.difficultiesParams, self.difficultiesScrollbars = Difficulty2Manager.getDifficulties()
 
@@ -299,8 +299,7 @@ class Difficulty2(BaseEntity):
     def _onActivate(self):
         super(Difficulty2, self)._onActivate()
 
-        AccountName = Mengine.getCurrentAccountName()
-        Difficulty = Mengine.getAccountSetting(AccountName, "Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
 
         if Difficulty == "" or Difficulty == u"" or Difficulty is None:
             startCheckBox = self.difficulties.values()[0]

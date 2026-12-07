@@ -136,7 +136,12 @@ class LoadingScene(BaseEntity):
         #     FacebookManager.s_is_login = True
 
         if display_name is not None:
-            Mengine.changeCurrentAccountSetting("DisplayName", unicode(display_name))
+            if isinstance(display_name, str):
+                display_name = display_name.decode("utf-8")
+            else:
+                display_name = unicode(display_name)
+
+            Mengine.changeCurrentAccountSettingUnicode("DisplayName", display_name)
 
     def loadStatistics(self, statistics):
         pass

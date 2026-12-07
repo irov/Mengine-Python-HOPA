@@ -249,12 +249,12 @@ class SystemEnergy(System):
         SystemEnergy.s_paid_enigmas.setValue(paid_enigmas)
 
         save = SystemEnergy.s_paid_enigmas.getSave()
-        Mengine.changeCurrentAccountSetting("EnergyPaidEnigmas", unicode(save))
+        Mengine.changeCurrentAccountSettingString("EnergyPaidEnigmas", save)
         Mengine.saveAccounts()
 
     @staticmethod
     def _loadPaidEnigmas():
-        save = str(Mengine.getCurrentAccountSetting("EnergyPaidEnigmas"))
+        save = Mengine.getCurrentAccountSettingString("EnergyPaidEnigmas")
         SystemEnergy.s_paid_enigmas.loadSave(save)
 
         _Log("------- EnergyPaidEnigmas: {!r} ({})"
@@ -360,9 +360,10 @@ class SystemEnergy(System):
             energy = max(energy, self.getMaxEnergy())
 
         cooldown = self.__getRechargeCooldown(energy, cooldown, timestamp)
-        settings = self.__makeProgressSettings(energy, cooldown, timestamp)
-        for key, value in settings.iteritems():
-            transaction.setSetting(key, value)
+        transaction.setSetting("Energy", energy)
+        transaction.setSetting("EnergyCooldown", cooldown)
+        transaction.setSetting("EnergyLastSave", timestamp)
+        transaction.setSetting("EnergyRechargeVersion", ENERGY_RECHARGE_VERSION)
 
         transaction.afterCommit(self._applyPurchaseEnergy, transaction.settings)
         return True
@@ -532,15 +533,6 @@ class SystemEnergy(System):
     # === Save\Load ====================================================================================================
 
     @staticmethod
-    def __makeProgressSettings(energy, cooldown, timestamp):
-        return {
-            "Energy": energy,
-            "EnergyCooldown": cooldown,
-            "EnergyLastSave": timestamp,
-            "EnergyRechargeVersion": ENERGY_RECHARGE_VERSION,
-        }
-
-    @staticmethod
     def __parseCooldown(value):
         if value in (None, "", "None"):
             return None
@@ -555,27 +547,28 @@ class SystemEnergy(System):
         return cooldown
 
     def __saveProgress(self, timestamp):
-        settings = self.__makeProgressSettings(self.current_energy, self.cooldown_timestamp, timestamp)
-        for key, value in settings.iteritems():
-            Mengine.changeCurrentAccountSetting(key, unicode(value))
+        Mengine.changeCurrentAccountSettingString("Energy", str(self.current_energy))
+        Mengine.changeCurrentAccountSettingString("EnergyCooldown", str(self.cooldown_timestamp))
+        Mengine.changeCurrentAccountSettingString("EnergyLastSave", str(timestamp))
+        Mengine.changeCurrentAccountSettingString("EnergyRechargeVersion", ENERGY_RECHARGE_VERSION)
 
         Mengine.saveAccounts()
 
     def __loadProgress(self):
         timestamp = self._getTimestamp()
         try:
-            energy = int(Mengine.getCurrentAccountSetting("Energy"))
+            energy = int(Mengine.getCurrentAccountSettingString("Energy"))
         except (TypeError, ValueError, OverflowError):
             energy = self.getMaxEnergy()
 
         try:
-            save_time = int(Mengine.getCurrentAccountSetting("EnergyLastSave"))
+            save_time = int(Mengine.getCurrentAccountSettingString("EnergyLastSave"))
         except (TypeError, ValueError, OverflowError):
             save_time = timestamp
 
-        cooldown = self.__parseCooldown(Mengine.getCurrentAccountSetting("EnergyCooldown"))
+        cooldown = self.__parseCooldown(Mengine.getCurrentAccountSettingString("EnergyCooldown"))
         if cooldown is not None and cooldown <= save_time:
-            version = Mengine.getCurrentAccountSetting("EnergyRechargeVersion")
+            version = Mengine.getCurrentAccountSettingString("EnergyRechargeVersion")
             if version != ENERGY_RECHARGE_VERSION:
                 # Old saves could still contain the tick they had already credited.
                 cooldown = None
@@ -598,12 +591,13 @@ class SystemEnergy(System):
         def __addExtraAccountSettings(accountID, isGlobal):
             if isGlobal is True:
                 return
-            Mengine.addCurrentAccountSetting("EnergyPaidEnigmas", u'', None)
-            Mengine.addCurrentAccountSetting("Energy", u'', None)
-            Mengine.addCurrentAccountSetting("EnergyCooldown", u'', None)
-            Mengine.addCurrentAccountSetting("EnergyLastSave", u'', None)
-            Mengine.addCurrentAccountSetting("EnergyRechargeVersion", u'', None)
-            Mengine.addCurrentAccountSetting("EnergyInfinity", u'', None)
+            Mengine.addCurrentAccountSettingString("EnergyPaidEnigmas", "", None)
+            Mengine.addCurrentAccountSettingString("Energy", "", None)
+            # Keep the precision of fractional Unix timestamps in the serialized save.
+            Mengine.addCurrentAccountSettingString("EnergyCooldown", "", None)
+            Mengine.addCurrentAccountSettingString("EnergyLastSave", "", None)
+            Mengine.addCurrentAccountSettingString("EnergyRechargeVersion", "", None)
+            Mengine.addCurrentAccountSettingBool("EnergyInfinity", False, None)
 
         from Foundation.AccountManager import AccountManager
         AccountManager.addCreateAccountExtra(__addExtraAccountSettings)

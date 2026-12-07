@@ -133,7 +133,7 @@ class SystemHint(System):
         return False
 
     def __onChangeDifficulty(self, _difficulty):
-        current_reload_time = Mengine.getCurrentAccountSetting("DifficultyCustomHintTime")
+        current_reload_time = Mengine.getCurrentAccountSettingFloat("DifficultyCustomHintTime")
         if self.cache_reload_time is None:
             self.cache_reload_time = current_reload_time
             return False

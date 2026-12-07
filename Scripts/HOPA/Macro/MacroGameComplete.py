@@ -9,8 +9,8 @@ class MacroGameComplete(MacroCommand):
         pass
 
     def _onGenerate(self, source):
-        # source.addTask("TaskFunction", Fn = Mengine.changeCurrentAccountSetting, Args = ("IsBonusChapter", u"2"))
-        source.addFunction(Mengine.changeCurrentAccountSetting, "GameComplete", u"True")
+        # source.addTask("TaskFunction", Fn = Mengine.changeCurrentAccountSettingUInt, Args = ("IsBonusChapter", 2))
+        source.addFunction(Mengine.changeCurrentAccountSettingBool, "GameComplete", True)
         source.addNotify(Notificator.onGameComplete)
         pass
 

@@ -229,13 +229,15 @@ class SystemProductGroups(System):
             return
 
         for group_id in SystemProductGroups.data.iterkeys():
-            Mengine.addCurrentAccountSetting(SystemProductGroups.__SETTINGS_TIMESTAMP_TEMPLATE.format(group_id), u'', None)
-            Mengine.addCurrentAccountSetting(SystemProductGroups.__SETTINGS_PURCHASED_TEMPLATE.format(group_id), u'', None)
+            timestamp_key = SystemProductGroups.__SETTINGS_TIMESTAMP_TEMPLATE.format(group_id)
+            purchased_key = SystemProductGroups.__SETTINGS_PURCHASED_TEMPLATE.format(group_id)
+            Mengine.addCurrentAccountSettingString(timestamp_key, "", None)
+            Mengine.addCurrentAccountSettingUnicode(purchased_key, u"", None)
 
     @staticmethod
     def _saveStartTimestampToAccount(group_id, timestamp):
         key = SystemProductGroups.__SETTINGS_TIMESTAMP_TEMPLATE.format(group_id)
-        Mengine.changeCurrentAccountSetting(key, unicode(timestamp))
+        Mengine.changeCurrentAccountSettingString(key, str(timestamp))
 
     @staticmethod
     def _loadStartTimestampFromAccount(group_id):
@@ -243,7 +245,7 @@ class SystemProductGroups(System):
         if Mengine.hasCurrentAccountSetting(key) is False:
             return None
 
-        save_value = Mengine.getCurrentAccountSetting(key)
+        save_value = Mengine.getCurrentAccountSettingString(key)
 
         if len(save_value) != 0:
             timestamp = int(save_value)
@@ -259,12 +261,12 @@ class SystemProductGroups(System):
         save = subgroup_id + ":" + ", ".join(subgroup.purchased)
 
         key = SystemProductGroups.__SETTINGS_PURCHASED_TEMPLATE.format(group_id)
-        Mengine.changeCurrentAccountSetting(key, unicode(save))
+        Mengine.changeCurrentAccountSettingUnicode(key, unicode(save))
 
     @staticmethod
     def _loadPurchasedFromAccount(group_id):
         key = SystemProductGroups.__SETTINGS_PURCHASED_TEMPLATE.format(group_id)
-        save = Mengine.getCurrentAccountSetting(key)
+        save = Mengine.getCurrentAccountSettingUnicode(key)
 
         if len(save) == 0:
             return
@@ -285,9 +287,9 @@ class SystemProductGroups(System):
     @staticmethod
     def _resetGroupSaveOnAccount(group_id):
         timestamp_key = SystemProductGroups.__SETTINGS_TIMESTAMP_TEMPLATE.format(group_id)
-        Mengine.changeCurrentAccountSetting(timestamp_key, u'')
+        Mengine.changeCurrentAccountSettingString(timestamp_key, "")
         purchased_key = SystemProductGroups.__SETTINGS_PURCHASED_TEMPLATE.format(group_id)
-        Mengine.changeCurrentAccountSetting(purchased_key, u'')
+        Mengine.changeCurrentAccountSettingUnicode(purchased_key, u"")
 
     def _onSave(self):
         self.updateGroupsLimit()

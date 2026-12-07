@@ -1491,9 +1491,9 @@ def onInitialize():
         def __onAccountChangeName(account_id, newName):
             Notification.notify(Notificator.onAccountChangeName, newName)
 
-        Mengine.addCurrentAccountSetting("Name", u"Player", __onAccountChangeName)
+        Mengine.addCurrentAccountSettingUnicode("Name", u"Player", __onAccountChangeName)
 
-        Mengine.addCurrentAccountSetting("SlotID", u"", None)
+        Mengine.addCurrentAccountSettingString("SlotID", "", None)
 
         def __changeDifficulty(account_id, value):
             Notification.notify(Notificator.onChangeDifficulty, value)
@@ -1506,9 +1506,9 @@ def onInitialize():
             if value == "False":
                 CursorManager.setBlockCursorUpdate(True)
 
-        Mengine.addCurrentAccountSetting("Difficulty", u"Casual", __changeDifficulty)
-        Mengine.addCurrentAccountSetting("DifficultyCustomHintTime", u'1.0', None)
-        Mengine.addCurrentAccountSetting("DifficultyCustomSkipTime", u'1.0', None)
+        Mengine.addCurrentAccountSettingString("Difficulty", "Casual", __changeDifficulty)
+        Mengine.addCurrentAccountSettingFloat("DifficultyCustomHintTime", 1.0, None)
+        Mengine.addCurrentAccountSettingFloat("DifficultyCustomSkipTime", 1.0, None)
         Mengine.addCurrentAccountSettingBool("DifficultyCustomTutorial", True, None)
         Mengine.addCurrentAccountSettingBool('DifficultyCustomSparklesOnActiveAreas', True, None)
         Mengine.addCurrentAccountSettingBool('DifficultyCustomSparklesOnHOPuzzles', True, None)

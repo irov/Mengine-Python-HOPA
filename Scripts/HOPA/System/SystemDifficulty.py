@@ -102,7 +102,7 @@ class SystemDifficulty(System):
         if self.ScenariosDifficulty is not None:
             return True
 
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         FirstTutorialScene = DefaultManager.getDefault("FirstTutorialScene", None)
 
         with TaskManager.createTaskChain(Name="Difficulty_TutorialCasual") as tc:

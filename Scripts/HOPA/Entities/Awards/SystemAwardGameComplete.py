@@ -30,7 +30,7 @@ class SystemAwardGameComplete(System):
             return False
             pass
 
-        difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         award = AwardsManager.getDiffAward(difficulty)
         if award is None:
             self._showAward = False

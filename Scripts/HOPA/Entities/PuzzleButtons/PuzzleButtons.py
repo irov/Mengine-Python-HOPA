@@ -172,7 +172,7 @@ class PuzzleButtons(BaseEntity):
         pass
 
     def setSkipReload(self):
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         TypeTime = "SpinCircleReload%s" % (Difficulty)
         self.SkipTime = DefaultManager.getDefaultFloat(TypeTime, 5)
         self.SkipTime *= 1000  # speed fix

@@ -29,7 +29,7 @@ class MenuGreeting(BaseEntity):
             text.setEnable(True)
             pass
 
-        Name = Mengine.getAccountSetting(AccountName, "Name")
+        Name = Mengine.getAccountSettingUnicode(AccountName, "Name")
 
         text = self.object.getObject("Text_Greeting")
 

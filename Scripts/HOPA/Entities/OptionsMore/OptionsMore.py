@@ -14,13 +14,13 @@ class OptionsMore(BaseEntity):
         Type.addAction('WideScreen', Activate=True, Update=OptionsMore._updateWideScreen)
 
     def _updateArrow(self, value):
-        Mengine.changeCurrentAccountSetting("CustomCursor", unicode(value))
-        # Mengine.changeCurrentAccountSetting("Cursor", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("CustomCursor", value)
+        # Mengine.changeCurrentAccountSettingBool("Cursor", value)
 
     def _updateFullScreen(self, value):
         if value is None:
             return
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(value))
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", value)
 
     def _updateWideScreen(self, value):
         Mengine.changeCurrentAccountSettingBool("Widescreen", value)
@@ -51,7 +51,7 @@ class OptionsMore(BaseEntity):
         return False
 
     def cancel(self):
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(self.startValueFullScreen))
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", self.startValueFullScreen)
         self.object.setParam('Arrow', self.startValueArrow)
         self.object.setParam('WideScreen', self.startValueWideScreen)
         GroupManager.getObject('OptionsMore', 'Movie2CheckBox_Arrow').setParam('Value', self.startValueArrow)
@@ -152,10 +152,10 @@ class OptionsMore(BaseEntity):
                     fullscreen_checkbox = GroupManager.getObject('OptionsMore', 'Movie2CheckBox_FullScreen')
 
                     true.addTask('TaskMovie2CheckBox', Value=True, Movie2CheckBox=fullscreen_checkbox)
-                    true.addFunction(Mengine.changeCurrentAccountSetting, "Fullscreen", unicode(True))
+                    true.addFunction(Mengine.changeCurrentAccountSettingBool, "Fullscreen", True)
 
                     false.addTask('TaskMovie2CheckBox', Value=False, Movie2CheckBox=fullscreen_checkbox)
-                    false.addFunction(Mengine.changeCurrentAccountSetting, "Fullscreen", unicode(False))
+                    false.addFunction(Mengine.changeCurrentAccountSettingBool, "Fullscreen", False)
 
     def scopeOpen(self, source, GropName):
         MovieName = "Movie2_Open"

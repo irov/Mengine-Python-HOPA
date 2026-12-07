@@ -52,21 +52,21 @@ class SystemAccounts(System):
     def __deleteSelectAccount(self, current_account_id):
         invalid_account_id = current_account_id
 
-        old_mute = Mengine.getCurrentAccountSetting("Mute")
+        old_mute = Mengine.getCurrentAccountSettingBool("Mute")
         old_fullscreen = Mengine.getCurrentAccountSettingBool("Fullscreen")
-        old_cursor = Mengine.getCurrentAccountSetting("Cursor")
-        old_custom_cursor = Mengine.getCurrentAccountSetting("CustomCursor")
-        old_music_volume = Mengine.getCurrentAccountSetting("MusicVolume")
-        old_sound_volume = Mengine.getCurrentAccountSetting("SoundVolume")
+        old_cursor = Mengine.getCurrentAccountSettingBool("Cursor")
+        old_custom_cursor = Mengine.getCurrentAccountSettingBool("CustomCursor")
+        old_music_volume = Mengine.getCurrentAccountSettingFloat("MusicVolume")
+        old_sound_volume = Mengine.getCurrentAccountSettingFloat("SoundVolume")
 
         Mengine.selectDefaultAccount()
 
-        Mengine.changeCurrentAccountSetting("Mute", old_mute)
-        Mengine.changeCurrentAccountSetting("Fullscreen", unicode(old_fullscreen))
-        Mengine.changeCurrentAccountSetting("Cursor", old_cursor)
-        Mengine.changeCurrentAccountSetting("CustomCursor", old_custom_cursor)
-        Mengine.changeCurrentAccountSetting("MusicVolume", old_music_volume)
-        Mengine.changeCurrentAccountSetting("SoundVolume", old_sound_volume)
+        Mengine.changeCurrentAccountSettingBool("Mute", old_mute)
+        Mengine.changeCurrentAccountSettingBool("Fullscreen", old_fullscreen)
+        Mengine.changeCurrentAccountSettingBool("Cursor", old_cursor)
+        Mengine.changeCurrentAccountSettingBool("CustomCursor", old_custom_cursor)
+        Mengine.changeCurrentAccountSettingFloat("MusicVolume", old_music_volume)
+        Mengine.changeCurrentAccountSettingFloat("SoundVolume", old_sound_volume)
 
         Mengine.deleteAccount(invalid_account_id)
 

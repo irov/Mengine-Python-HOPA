@@ -163,7 +163,7 @@ class ProfileNew(BaseEntity):
             if Mengine.getAccountSettingBool(accountID, "Default") is True:
                 continue
 
-            AccountName = Mengine.getAccountSetting(accountID, "Name")
+            AccountName = Mengine.getAccountSettingUnicode(accountID, "Name")
 
             if Name.lower() == AccountName.lower():
                 scope.addTask("TaskSetParam", ObjectName="Text_Message", Param="TextID", Value="ID_PROFILE_EXIST")
@@ -175,14 +175,13 @@ class ProfileNew(BaseEntity):
             Mengine.selectAccount(accountID)
 
             Mengine.changeCurrentAccountSettingBool("Default", False)
-            Mengine.changeCurrentAccountSetting("Name", unicode(Name))
-            # Mengine.changeCurrentAccountSetting("Name", Name)
-            Mengine.changeCurrentAccountSetting("SlotID", unicode(slotID))
-            Mengine.changeCurrentAccountSetting("SessionSave", unicode(False))
+            Mengine.changeCurrentAccountSettingUnicode("Name", unicode(Name))
+            Mengine.changeCurrentAccountSettingUInt("SlotID", slotID)
+            Mengine.changeCurrentAccountSettingBool("SessionSave", False)
 
             self.object.setAccountID(accountID)
 
         else:
-            Mengine.changeCurrentAccountSetting("Name", Name)
+            Mengine.changeCurrentAccountSettingUnicode("Name", unicode(Name))
 
             Notification.notify(Notificator.onCreateNewProfile, slotID)

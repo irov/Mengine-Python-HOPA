@@ -9,8 +9,7 @@ class Difficulty(BaseEntity):
         self.__runTaskChain()
 
     def __runTaskChain(self):
-        AccountName = Mengine.getCurrentAccountName()
-        Difficulty = Mengine.getAccountSetting(AccountName, "Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
 
         self.difficulties = DifficultyManager.getDifficulties()
 
@@ -58,10 +57,7 @@ class Difficulty(BaseEntity):
             if checkBox.getBlockState() is True:
                 value = id
 
-        strValue = str(value)
-        Difficulty = unicode(strValue)
-
-        Mengine.changeCurrentAccountSetting("Difficulty", unicode(Difficulty))
+        Mengine.changeCurrentAccountSettingString("Difficulty", str(value))
 
     def _onDeactivate(self):
         if TaskManager.existTaskChain("Menu_Difficulty") is True:

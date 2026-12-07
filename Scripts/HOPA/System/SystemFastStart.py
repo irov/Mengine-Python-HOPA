@@ -147,70 +147,88 @@ class SystemFastStart(System):
 
     def _setupVolume(self):
         musicValue = DefaultManager.getDefaultFloat("DefaultMusicVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("MusicVolume", unicode(musicValue))
+        Mengine.changeCurrentAccountSettingFloat("MusicVolume", musicValue)
 
         soundValue = DefaultManager.getDefaultFloat("DefaultSoundVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("SoundVolume", unicode(soundValue))
+        Mengine.changeCurrentAccountSettingFloat("SoundVolume", soundValue)
 
         voiceValue = DefaultManager.getDefaultFloat("DefaultVoiceVolume", 0.5)
-        Mengine.changeCurrentAccountSetting("VoiceVolume", unicode(voiceValue))
+        Mengine.changeCurrentAccountSettingFloat("VoiceVolume", voiceValue)
 
     def _setupDifficulty(self):
         if Mengine.hasCurrentAccount() is False:
             Trace.msg_err("SystemFastStart can't setup difficulty - no account selected.")
             return
 
-        DIFFICULTY_PARAMS = {ID: params for ID, params in Difficulty2Manager.s_difficultiesSettings.iteritems()}
+        requested = Mengine.getOptionValue("fastdif").title()
+        if requested == "":
+            requested = "Casual"
 
-        if not DIFFICULTY_PARAMS and DifficultyManager.s_difficulties:
-            requested = Mengine.getOptionValue("fastdif").title() or "Casual"
+        difficulty_params = Difficulty2Manager.s_difficultiesSettings
+        legacy_difficulties = DifficultyManager.s_difficulties
+        if not difficulty_params and legacy_difficulties:
             difficulty = requested
-            if difficulty not in DifficultyManager.s_difficulties:
-                difficulty = "Casual" if "Casual" in DifficultyManager.s_difficulties else sorted(DifficultyManager.s_difficulties)[0]
+            if difficulty not in legacy_difficulties:
+                if "Casual" in legacy_difficulties:
+                    difficulty = "Casual"
+                else:
+                    difficulty = sorted(legacy_difficulties)[0]
                 Trace.msg_err("SystemFastStart difficulty {!r} not found in Difficulty; using {!r}".format(requested, difficulty))
 
-            # The legacy difficulty screen only changes this setting. Custom
-            # settings are initialized by the account/profile systems.
-            Mengine.changeCurrentAccountSetting("Difficulty", unicode(difficulty))
+            # The legacy screen sets the difficulty ID. The profile supplies the custom settings.
+            Mengine.changeCurrentAccountSettingString("Difficulty", str(difficulty))
             Trace.msg("SystemFastStart set legacy difficulty to {!r}".format(difficulty))
             return
 
-        cur_difficulty = DIFFICULTY_PARAMS.get(Mengine.getOptionValue("fastdif").title() or "Casual")
-
+        cur_difficulty = difficulty_params.get(requested)
         if cur_difficulty is None:
-            if len(DIFFICULTY_PARAMS) == 0:
+            if not difficulty_params:
                 Trace.log("System", 0, "SystemFastStart can't setup difficulty params, "
                                        "coz no difficulty params setup in game at all (add it to Difficulty2.xlsx)")
                 return
-            first_dif_id = DIFFICULTY_PARAMS.keys()[0]
-            cur_difficulty = DIFFICULTY_PARAMS.get(first_dif_id)
-            Trace.msg_err("SystemFastStart tried to setup difficulty 'Casual', "
-                          "but it not found in DatabaseDifficulty2, so we used {!r}".format(first_dif_id))
 
-        SETTINGS = {
-            "DifficultyCustomHintTime": "HintTime",
-            "DifficultyCustomSkipTime": "SkipTime",
-            "DifficultyCustomSparklesOnActiveAreas": "SparklesOnActiveAreas",
-            "DifficultyCustomTutorial": "Tutorial",
-            "DifficultyCustomPlusItemIndicated": "PlusItemIndicated",
-            "DifficultyCustomChangeIconOnActiveAreas": "ChangeIconOnActiveAreas",
-            "DifficultyCustomIndicatorsOnMap": "IndicatorsOnMap",
-            "DifficultyCustomSparklesOnHOPuzzles": "SparklesOnHOPuzzles",
-            "Difficulty": "ID"
-        }
+            first_dif_id = difficulty_params.keys()[0]
+            cur_difficulty = difficulty_params[first_dif_id]
+            Trace.msg_err("SystemFastStart difficulty {!r} not found in DatabaseDifficulty2; using {!r}"
+                          .format(requested, first_dif_id))
 
-        for account_param_name, dif_param_name in SETTINGS.iteritems():
-            option = cur_difficulty.get(dif_param_name)
-            if option is None:
-                continue
-            if dif_param_name in ["HintTime", "SkipTime"]:
-                option *= 1000.0  # ms
-            elif account_param_name != "Difficulty":
-                option = bool(option)
-            Mengine.changeCurrentAccountSetting(account_param_name, unicode(option))
-            # print "[{}]".format(cur_difficulty["ID"]), "changeCurrentAccountSetting", account_param_name, unicode(option)
+        hint_time = cur_difficulty.get("HintTime")
+        if hint_time is not None:
+            Mengine.changeCurrentAccountSettingFloat("DifficultyCustomHintTime", hint_time * 1000.0)  # ms
 
-        Trace.msg("SystemFastStart set difficulty to {!r}".format(cur_difficulty["ID"]))
+        skip_time = cur_difficulty.get("SkipTime")
+        if skip_time is not None:
+            Mengine.changeCurrentAccountSettingFloat("DifficultyCustomSkipTime", skip_time * 1000.0)  # ms
+
+        sparkles_on_active_areas = cur_difficulty.get("SparklesOnActiveAreas")
+        if sparkles_on_active_areas is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomSparklesOnActiveAreas", bool(sparkles_on_active_areas))
+
+        tutorial = cur_difficulty.get("Tutorial")
+        if tutorial is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomTutorial", bool(tutorial))
+
+        plus_item_indicated = cur_difficulty.get("PlusItemIndicated")
+        if plus_item_indicated is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomPlusItemIndicated", bool(plus_item_indicated))
+
+        change_icon_on_active_areas = cur_difficulty.get("ChangeIconOnActiveAreas")
+        if change_icon_on_active_areas is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomChangeIconOnActiveAreas", bool(change_icon_on_active_areas))
+
+        indicators_on_map = cur_difficulty.get("IndicatorsOnMap")
+        if indicators_on_map is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomIndicatorsOnMap", bool(indicators_on_map))
+
+        sparkles_on_ho_puzzles = cur_difficulty.get("SparklesOnHOPuzzles")
+        if sparkles_on_ho_puzzles is not None:
+            Mengine.changeCurrentAccountSettingBool("DifficultyCustomSparklesOnHOPuzzles", bool(sparkles_on_ho_puzzles))
+
+        difficulty = cur_difficulty.get("ID")
+        if difficulty is not None:
+            Mengine.changeCurrentAccountSettingString("Difficulty", str(difficulty))
+
+        Trace.msg("SystemFastStart set difficulty to {!r}".format(difficulty))
 
     def __handleAccountSelection(self):
         Demon_Profile = GroupManager.getObject("Profile", "Demon_Profile")
@@ -227,10 +245,10 @@ class SystemFastStart(System):
     def __createFastAccount(self):
         account_id = Mengine.createAccount()
 
-        Mengine.changeAccountSetting(account_id, "SlotID", unicode(0))
-        Mengine.changeAccountSetting(account_id, "Name", unicode("SystemFastStart"))
-        Mengine.changeAccountSetting(account_id, "SessionSave", unicode(False))
-        Mengine.changeAccountSetting(account_id, "Default", unicode(False))
+        Mengine.changeAccountSettingUInt(account_id, "SlotID", 0)
+        Mengine.changeAccountSettingUnicode(account_id, "Name", u"SystemFastStart")
+        Mengine.changeAccountSettingBool(account_id, "SessionSave", False)
+        Mengine.changeAccountSettingBool(account_id, "Default", False)
 
         Demon_Profile = GroupManager.getObject("Profile", "Demon_Profile")
         Demon_Profile.appendParam("Accounts", (0, account_id))

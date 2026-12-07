@@ -78,7 +78,7 @@ class CasualHelper(object):
             return
             pass
 
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
 
         if Difficulty not in CasualHelper.Difficulties:
             return

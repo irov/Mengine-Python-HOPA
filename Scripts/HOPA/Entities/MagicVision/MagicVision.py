@@ -112,7 +112,7 @@ class MagicVision(BaseEntity):
         MagicVisionReloadTime = DefaultManager.getDefaultFloat("MagicVisionReloadTime", 3)
 
         if Mengine.hasCurrentAccountSetting("Difficulty") is True:
-            Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+            Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
             TypeMagicVisionReloadTime = "%sMagicVisionReloadTime" % (Difficulty)
 
             if DefaultManager.hasDefault(TypeMagicVisionReloadTime) is True:
@@ -165,7 +165,7 @@ class MagicVision(BaseEntity):
     def setRepeatReloadingTime(self):
         MagicVisionRepeatRecharge = DefaultManager.getDefaultFloat("MagicVisionRepeatRecharge", 10)
 
-        Difficulty = Mengine.getCurrentAccountSetting("Difficulty")
+        Difficulty = Mengine.getCurrentAccountSettingString("Difficulty")
         if Difficulty != u"":
             TypeMagicVisionRepeatRecharge = "%sMagicVisionRepeatRecharge" % (Difficulty)
             if DefaultManager.hasDefault(TypeMagicVisionRepeatRecharge) is True:
