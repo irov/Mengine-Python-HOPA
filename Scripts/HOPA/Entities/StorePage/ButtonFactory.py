@@ -5,7 +5,6 @@ from HOPA.Entities.StorePage.Buttons.ButtonExchange import ButtonExchange
 from HOPA.Entities.StorePage.Buttons.ButtonLink import ButtonLink
 from Foundation.DemonManager import DemonManager
 from Foundation.GroupManager import GroupManager
-from Foundation.MonetizationManager import MonetizationManager
 from Foundation.Systems.SystemMonetization import SystemMonetization
 from HOPA.StoreManager import StoreManager
 
@@ -21,18 +20,7 @@ class ButtonFactory(object):
     page_objects = {}  # { page_id: { button_id: ConcreteButton, ... }, ... }
 
     @classmethod
-    def _updateButtonsParams(cls):
-        if MonetizationManager.getGeneralSetting("StoreCardPriceCurrencyPosition", "left") == "left":
-            price_template = "{currency}{price}"
-        else:  # position is 'right'
-            price_template = "{price}{currency}"
-        price_template = MonetizationManager.getGeneralSetting("StoreCardPriceTemplate", price_template)
-        ButtonPurchase.price_template = price_template
-
-    @classmethod
     def createPageButtons(cls, page_id):
-        cls._updateButtonsParams()
-
         buttons = []
 
         button_params = StoreManager.getButtonsParamsById(page_id)

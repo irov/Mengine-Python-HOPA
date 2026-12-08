@@ -2,10 +2,11 @@
 from Foundation.MonetizationManager import MonetizationManager
 from Foundation.PolicyManager import PolicyManager
 from Foundation.SystemManager import SystemManager
+from Foundation.Systems.SystemMonetization import SystemMonetization
 from Foundation.TaskManager import TaskManager
 from Foundation.Utils import SimpleLogger
 from HOPA.Entities.SpecialPromotion.RewardPlate import RewardPlate
-from HOPA.Entities.SpecialPromotion.PurchaseButton import PurchaseButton, DeprecatedPurchaseButton
+from HOPA.Entities.SpecialPromotion.PurchaseButton import ACTION_PURCHASE, PurchaseButton, DeprecatedPurchaseButton
 
 _Log = SimpleLogger("SpecialPromotion")
 
@@ -49,6 +50,7 @@ class SpecialPromotion(BaseEntity):
 
     def _onActivate(self):
         self._observers.append(Notification.addObserver(Notificator.onProductsUpdateDone, self._onProductsUpdateDone))
+        self._observers.append(Notification.addObserver(Notificator.onDelayPurchased, self._onProductsUpdateDone))
         self._observers.append(Notification.addObserver(Notificator.onCreateNewProfile, self._onCreateNewProfile))
 
     def _onDeactivate(self):
@@ -70,7 +72,7 @@ class SpecialPromotion(BaseEntity):
             Notification.removeObserver(observer)
         self._observers = []
 
-    def _onProductsUpdateDone(self):
+    def _onProductsUpdateDone(self, _product_id=None):
         self._updateTexts()
         return False
 
@@ -169,13 +171,10 @@ class SpecialPromotion(BaseEntity):
 
         params = self.params[self.current_tag]
 
-        def with_currency(price):
-            if price is None:
-                return ""
-            price_template = MonetizationManager.getGeneralSetting("StoreCardPriceTemplate", "{currency}{price}")
-            currency = MonetizationManager.getCurrentCurrencySymbol() or ""
-            text = price_template.format(currency=currency, price=price)
-            return text
+        product = MonetizationManager.getProductInfo(params.id)
+        new_price = [params.id_new_price, product.formatted_price or MonetizationManager.PRICE_UNAVAILABLE]
+        if "restore" not in self.content and params.purchase_action == ACTION_PURCHASE and SystemMonetization.isPurchaseDelayed(product.id):
+            new_price = ["ID_TEXT_RESTORE_PURCHASES"]
 
         texts = {  # alias: [text_id, *args]
             self.ALIAS_TITLE:
@@ -183,9 +182,7 @@ class SpecialPromotion(BaseEntity):
             self.ALIAS_DESCRIPTION:
                 [params.id_descr],
             self.ALIAS_NEW_PRICE:
-                [params.id_new_price, with_currency(params.price)],
-            self.ALIAS_OLD_PRICE:
-                [params.id_old_price, with_currency(params.old_price)],
+                new_price,
             self.ALIAS_DISCOUNT:
                 [params.id_discount],
             self.ALIAS_REWARD_GOLD:
@@ -194,6 +191,10 @@ class SpecialPromotion(BaseEntity):
                 [params.id_reward_energy, MonetizationManager.getProductReward(params.id, "Energy")]
         }
         self._setTexts(texts)
+
+        purchase = self.content.get("purchase")
+        if purchase is not None:
+            purchase.updatePriceAvailability()
 
     def _setRewardsPlate(self, tag):
         params = self.params[tag]

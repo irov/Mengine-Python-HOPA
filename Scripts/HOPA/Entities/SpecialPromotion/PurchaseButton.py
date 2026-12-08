@@ -1,4 +1,5 @@
 from Foundation.SystemManager import SystemManager
+from Foundation.Systems.SystemMonetization import SystemMonetization
 from HOPA.MonetizationManager import MonetizationManager
 
 
@@ -24,6 +25,14 @@ class PurchaseButton(object):
 
         if self.action == ACTION_ADVERT:
             self.movie.setTextAliasEnvironment(self.product.name)
+
+        self.updatePriceAvailability()
+
+    def updatePriceAvailability(self):
+        if self.action == ACTION_PURCHASE:
+            product = self.product
+            price_unavailable = not product.formatted_price and SystemMonetization.isPurchaseDelayed(product.id) is False
+            self.movie.setBlock(price_unavailable)
 
     def cleanUp(self):
         self.action = None

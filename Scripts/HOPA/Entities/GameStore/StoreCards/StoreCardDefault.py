@@ -4,9 +4,6 @@ from HOPA.Entities.GameStore.StoreCards.StoreCardMixin import StoreCardMixin
 
 
 class StoreCardDefault(StoreCardMixin):
-    # PRICE_TEMPLATE is overrides in GameStore.createStoreCards
-    PRICE_TEMPLATE = "{currency}{price}"
-
     def _getRewardArg(self):
         reward = MonetizationManager.getProductReward(self.prod_id, "Gold") or "?"
         return reward

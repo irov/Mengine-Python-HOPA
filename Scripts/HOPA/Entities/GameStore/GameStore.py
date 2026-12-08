@@ -51,7 +51,8 @@ class GameStore(BaseEntity):
         observers = [
             Notification.addObserver(Notificator.onUpdateGoldBalance, self.refreshBalance),
             Notification.addObserver(Notificator.onAvailableAdsEnded, self.__onAdsEnded),
-            Notification.addObserver(Notificator.onProductsUpdateDone, self._onProductsUpdateDone)
+            Notification.addObserver(Notificator.onProductsUpdateDone, self._onProductsUpdateDone),
+            Notification.addObserver(Notificator.onDelayPurchased, self._onProductsUpdateDone),
         ]
         self.observers = observers
 
@@ -178,12 +179,6 @@ class GameStore(BaseEntity):
 
         StoreCardAdvert.unblock_timestamp = self.object.getParam("UnblockAdTimestamp")
 
-        if MonetizationManager.getGeneralSetting("StoreCardPriceCurrencyPosition", "left") == "left":
-            PRICE_TEMPLATE = "{currency}{price}"
-        else:  # position is 'right'
-            PRICE_TEMPLATE = "{price}{currency}"
-        StoreCardDefault.PRICE_TEMPLATE = PRICE_TEMPLATE
-
         self.cards_count = MonetizationManager.getGeneralSetting("StoreItemsCount")
         for i in range(1, self.cards_count + 1):
             card_id = str(i)
@@ -221,10 +216,6 @@ class GameStore(BaseEntity):
 
         return True
 
-    def refreshCardsTexts(self):
-        for card in self.cards.itervalues():
-            card.setTexts()
-
     # --- Store Interaction --------------------------------------------------------------------------------------------
 
     def __runTaskChains(self):
@@ -250,8 +241,10 @@ class GameStore(BaseEntity):
         Mengine.setTextAliasArguments(ALIAS_ENV, ALIAS_COINS, str(gold))
         return False
 
-    def _onProductsUpdateDone(self):
-        self.refreshCardsTexts()
+    def _onProductsUpdateDone(self, product_id=None):
+        for card in self.cards.itervalues():
+            if isinstance(card, StoreCardDefault) and (product_id is None or card.prod_params.id == product_id):
+                card.setTexts()
         return False
 
     # --- Advertisement ------------------------------------------------------------------------------------------------

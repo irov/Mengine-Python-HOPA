@@ -13,7 +13,10 @@ class ButtonPurchase(ButtonMixin):
         "discount": "$AliasStoreButtonDiscount",
     }
     action = "purchase"
-    price_template = "{currency}{price}"
+
+    def __init__(self, params, button_movie, icon_movie):
+        self._blocked = button_movie.getParam("Block")
+        super(ButtonPurchase, self).__init__(params, button_movie, icon_movie)
 
     # Texts
 
@@ -36,13 +39,9 @@ class ButtonPurchase(ButtonMixin):
         product = self.product_params
 
         price_text_id = self._getTextID("price")
+        Mengine.setTextAlias(self.env, self.aliases["price"], price_text_id)
         if "%s" in Mengine.getTextFromId(price_text_id):
-            price_text = product.formatted_price
-            if price_text is None or price_text == "":
-                currency = MonetizationManager.getCurrentCurrencySymbol()
-                if currency is None:
-                    currency = ""
-                price_text = self.price_template.format(currency=currency, price=product.price)
+            price_text = product.formatted_price or MonetizationManager.PRICE_UNAVAILABLE
             self.setTextArguments("price", price_text)
         else:
             Mengine.removeTextAliasArguments(self.env, self.aliases["price"])
@@ -51,24 +50,30 @@ class ButtonPurchase(ButtonMixin):
         self.setTextArguments("gold", reward.get("Gold", 0))
         self.setTextArguments("energy", reward.get("Energy", 0))
 
-        discount_text_id = self._getTextID("discount")
+        discount_text_id = self.params.discount_text_id
         discount_text = Mengine.getTextFromId(discount_text_id)
         if "%s" in discount_text:
-            if "%%" in discount_text:
-                # if our text has '%' - we want to add discount percent
+            discount_alias = self.aliases["discount"]
+            if "%%" in discount_text and product.discount is not None:
+                Mengine.setTextAlias(self.env, discount_alias, discount_text_id)
                 self.setTextArguments("discount", product.discount)
             else:
-                # otherwise it would be discounted price (price/discount)
-                self.setTextArguments("discount", product.discount_price)
+                Mengine.removeTextAliasArguments(self.env, discount_alias)
+                Mengine.setTextAlias(self.env, discount_alias, "ID_EMPTY")
+
+        self.setBlock(self._blocked)
+
+    def setBlock(self, state):
+        self._blocked = state
+        product = self.product_params
+        price_unavailable = not product.formatted_price and SystemMonetization.isPurchaseDelayed(product.id) is False
+        super(ButtonPurchase, self).setBlock(state or price_unavailable)
 
     def _prepare(self):
         self._submovies = ["BonusTag", self.params.discount_submovie]
 
         if self.hasSubmovie(self.params.discount_submovie) is True:
-            if self.product_params.discount is not None:
-                self.setEnableSubmovie(self.params.discount_submovie, True)
-            else:
-                self.setEnableSubmovie(self.params.discount_submovie, False)
+            self.setEnableSubmovie(self.params.discount_submovie, self.product_params.discount is not None)
 
     # Scopes
 

@@ -45,17 +45,21 @@ class PaidBonusChapter(BaseComponent):
 
     def _initialize(self):
         self.button = self.demon.getObject(self.movie_name)
+        self._blocked = self.button.getParam("Block")
         return True
 
     def _run(self):
         self.addObserver(Notificator.onSelectAccount, self._cbSelectAccount)
         self._prepareText()
         self.addObserver(Notificator.onDelayPurchased, self._cbDelayPurchased)
+        self.addObserver(Notificator.onProductsUpdateDone, self._prepareText)
         return True
 
     def _prepareText(self):
         params = {"": self.text_id, "extra": self.extra_text_id}
         is_delayed = SystemMonetization.isPurchaseDelayed(self.product.id)
+        price = self.product.formatted_price
+        self.button.setBlock(self._blocked or (not price and not is_delayed))
 
         for env, text_id in params.iteritems():
             if text_id is None:
@@ -67,9 +71,10 @@ class PaidBonusChapter(BaseComponent):
 
             Mengine.setTextAlias(env, self.alias_id, text_id)
 
-            # prepare price every open ChapterSelection (price could change during the game)
             if "%s" in Mengine.getTextFromId(text_id):
-                self.addObserver(Notificator.onLayerGroupEnableBegin, self._cbPreparePrice, env, text_id)
+                Mengine.setTextAliasArguments(env, self.alias_id, price or MonetizationManager.PRICE_UNAVAILABLE)
+
+        return False
 
     def _setDelayedText(self, env, text_id):
         Mengine.removeTextAliasArguments(env, self.alias_id)
@@ -85,6 +90,8 @@ class PaidBonusChapter(BaseComponent):
         if SystemMonetization.isProductPurchased(self.product.id) is True:
             self.button.setEnable(False)
             return False
+
+        self._prepareText()
 
         # enable block button and block chapter even if player complete main chapter
         self.button.setEnable(True)
@@ -105,36 +112,10 @@ class PaidBonusChapter(BaseComponent):
 
         return False
 
-    def _cbPreparePrice(self, group_name, env, text_id):
-        if group_name != self.group_name:
-            return False
-
-        if SystemMonetization.isProductPurchased(self.product.id) is True:
-            return True     # stop observer
-
-        if SystemMonetization.isPurchaseDelayed(self.product.id) is True:
-            self._setDelayedText(env, text_id)
-            return True
-
-        currency = MonetizationManager.getCurrentCurrencySymbol() or ""
-        price_format = "{price} {currency}".format(price=self.product.price, currency=currency)
-
-        Mengine.setTextAlias(env, self.alias_id, text_id)
-        Mengine.setTextAliasArguments(env, self.alias_id, price_format)
-
-        return False
-
     def _cbDelayPurchased(self, product_id):
-        if product_id != self.product.id:
-            return False
-
-        params = {"": self.text_id, "extra": self.extra_text_id}
-        for env, text_id in params.iteritems():
-            if text_id is None:
-                continue
-            self._setDelayedText(env, text_id)
-
-        return True
+        if product_id == self.product.id:
+            self._prepareText()
+        return False
 
     def _cleanUp(self):
         if TaskManager.existTaskChain(TC_NAME):

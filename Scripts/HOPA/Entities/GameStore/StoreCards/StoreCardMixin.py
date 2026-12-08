@@ -1,11 +1,11 @@
 from Foundation.MonetizationManager import MonetizationManager
 from Foundation.SystemManager import SystemManager
+from Foundation.Systems.SystemMonetization import SystemMonetization
 
 
 class StoreCardMixin(object):
     ALIAS_PRICE = "$AliasGameStoreCardPrice"
     ALIAS_DESCR = "$AliasGameStoreCardDescr"
-    PRICE_TEMPLATE = "{}"
 
     def __init__(self):
         self.card_id = None
@@ -13,6 +13,7 @@ class StoreCardMixin(object):
 
         self.movie_card = None
         self.movie_image = None
+        self._blocked = False
 
         self.prod_params = None
         self.params = None
@@ -26,6 +27,7 @@ class StoreCardMixin(object):
 
         self.movie_card = card_movie
         self.movie_image = image_movie
+        self._blocked = card_movie.getParam("Block")
 
         self.prod_params = MonetizationManager.getProductInfo(self.prod_id)
         self.params = params
@@ -95,11 +97,16 @@ class StoreCardMixin(object):
         self._setDescr()
 
     def _setPrice(self):
-        price = MonetizationManager.getProductPrice(self.prod_id)
-        currency = MonetizationManager.getCurrentCurrencySymbol() or ""
+        product = self.prod_params
+        price = product.formatted_price
+        delayed = SystemMonetization.isPurchaseDelayed(product.id)
+        self.setBlock(self._blocked or (not price and not delayed))
 
-        Mengine.setTextAliasArguments(self.env, self.ALIAS_PRICE,
-                                      self.PRICE_TEMPLATE.format(price=str(price), currency=currency))
+        if delayed is True:
+            Mengine.setTextAlias(self.env, self.ALIAS_PRICE, "ID_TEXT_RESTORE_PURCHASES")
+            Mengine.removeTextAliasArguments(self.env, self.ALIAS_PRICE)
+        else:
+            Mengine.setTextAliasArguments(self.env, self.ALIAS_PRICE, price or MonetizationManager.PRICE_UNAVAILABLE)
 
     def _setDescr(self):
         descr_text_id = self.params.descr

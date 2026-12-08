@@ -32,7 +32,7 @@ class StorePage(BaseEntity):
         self.content = None  # movie with all interactive content
         self.buttons = []
         self.tc = None
-        self.products_update_observer = None
+        self.product_observers = []
 
         self.advert_component = None
         self.scroll_component = None
@@ -58,8 +58,8 @@ class StorePage(BaseEntity):
             self.scroll_component.run()
 
     def _onActivate(self):
-        self.products_update_observer = Notification.addObserver(
-            Notificator.onProductsUpdateDone, self._onProductsUpdateDone)
+        self.product_observers.append(Notification.addObserver(Notificator.onProductsUpdateDone, self._onProductsUpdateDone))
+        self.product_observers.append(Notification.addObserver(Notificator.onDelayPurchased, self._onProductsUpdateDone))
         self._onProductsUpdateDone()
 
         if self.advert_component is not None:
@@ -70,9 +70,9 @@ class StorePage(BaseEntity):
         self.runTaskChain()
 
     def _onDeactivate(self):
-        if self.products_update_observer is not None:
-            Notification.removeObserver(self.products_update_observer)
-            self.products_update_observer = None
+        for observer in self.product_observers:
+            Notification.removeObserver(observer)
+        self.product_observers = []
 
         if self.tc is not None:
             self.tc.cancel()
@@ -96,7 +96,7 @@ class StorePage(BaseEntity):
         ButtonFactory.cleanPageObjects(self.PageID)
         self.buttons = []
 
-    def _onProductsUpdateDone(self):
+    def _onProductsUpdateDone(self, _product_id=None):
         for button in self.buttons:
             if button.action == "purchase":
                 button.setText()
